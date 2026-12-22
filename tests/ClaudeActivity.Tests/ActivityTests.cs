@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using ClaudeActivity.Activity;
 using ClaudeActivity.Hooks;
+using ClaudeActivity.Widgets;
 using MacroDeck.Plugin.Testing;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -307,5 +308,41 @@ public sealed class PluginTests
 			Assert.That(Strings.LocalizationCatalog.TryGetTemplate("en", key, out var text), Is.True);
 			Assert.That(text, Is.Not.Empty);
 		}
+	}
+}
+
+[TestFixture]
+public sealed class BuddyTests
+{
+	[Test]
+	public void Each_status_has_its_animation()
+	{
+		Assert.That(BuddyArt.NameFor(ActivityStatus.Working), Is.EqualTo("working"));
+		Assert.That(BuddyArt.NameFor(ActivityStatus.Tool), Is.EqualTo("tool"));
+		Assert.That(BuddyArt.NameFor(ActivityStatus.Waiting), Is.EqualTo("waiting"));
+		Assert.That(BuddyArt.NameFor(ActivityStatus.Idle), Is.EqualTo("idle"));
+		Assert.That(BuddyArt.NameFor(null), Is.EqualTo("none"));
+		Assert.That(BuddyArt.Names, Has.Length.EqualTo(7));
+		Assert.That(BuddyArt.Names, Does.Contain(BuddyArt.Clear).And.Contain(BuddyArt.Stop));
+	}
+
+	[Test]
+	public async Task Every_animation_is_embedded_and_fits_the_resource_limit()
+	{
+		foreach (var name in BuddyArt.Names)
+		{
+			var bytes = await BuddyArt.ReadAsync(name, CancellationToken.None);
+			Assert.That(bytes, Has.Length.LessThan(2 * 1024 * 1024), name);
+			Assert.That(Encoding.ASCII.GetString(bytes, 0, 6), Is.EqualTo("GIF89a"), name);
+		}
+	}
+
+	[Test]
+	public void Without_registered_art_the_model_has_no_picture()
+	{
+		var tracker = new ActivityTracker();
+		var now = DateTimeOffset.UtcNow;
+		var model = ActivityWidgetModel.Build(tracker.Snapshot(now), now, null, null, new BuddyArt());
+		Assert.That(model.Buddy, Is.Null);
 	}
 }

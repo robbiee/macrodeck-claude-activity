@@ -9,7 +9,7 @@ using MacroDeck.Ui.Runtime;
 
 namespace ClaudeActivity;
 
-/// <summary>Ready-made deck widgets: Claude session and Claude needs you.</summary>
+/// <summary>Ready-made deck widgets: Claude session and Claude needs you, each as text or as the animated buddy.</summary>
 internal sealed partial class ActivityIntegration : IWidgetTypeProvider, IUiProvider
 {
 	private static readonly TimeSpan WidgetTick = TimeSpan.FromSeconds(15);
@@ -53,7 +53,11 @@ internal sealed partial class ActivityIntegration : IWidgetTypeProvider, IUiProv
 		// The widget picker draws a sample: show a made-up session instead of the real ones.
 		if (surface.Attributes.TryGetValue(UiWidgetSurfaceAttributes.Sample, out var sample) && sample.ValueKind == JsonValueKind.True)
 		{
-			var demo = new UiState<ActivityWidgetModel>(SampleModel(localId == ActivityWidgetTypes.NeedsYouId));
+			var demo = new UiState<ActivityWidgetModel>(SampleModel(localId is ActivityWidgetTypes.NeedsYouId or ActivityWidgetTypes.NeedsYouBuddyId) with
+			{
+				Buddy = _buddy.For(ActivityStatus.Tool),
+				NeedsYouBuddy = _buddy.Named(BuddyArt.Stop),
+			});
 			return new UiViewSession(new UiView(surface, ActivityWidgetView.Build(localId, demo, cornerRadius)));
 		}
 
@@ -68,7 +72,7 @@ internal sealed partial class ActivityIntegration : IWidgetTypeProvider, IUiProv
 		ActivityWidgetModel Compute()
 		{
 			var now = DateTimeOffset.UtcNow;
-			return ActivityWidgetModel.Build(_tracker.Snapshot(now), now, background, text);
+			return ActivityWidgetModel.Build(_tracker.Snapshot(now), now, background, text, _buddy);
 		}
 
 		var state = new UiState<ActivityWidgetModel>(Compute());

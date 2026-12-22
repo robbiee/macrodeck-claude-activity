@@ -1,4 +1,5 @@
 using ClaudeActivity.Activity;
+using MacroDeck.Ui.Model.Resources;
 
 namespace ClaudeActivity.Widgets;
 
@@ -11,13 +12,15 @@ internal sealed record ActivityWidgetModel(
 	int WaitingCount,
 	string? WaitingProject,
 	string? BackgroundColor,
-	string? TextColor)
+	string? TextColor,
+	UiResource? Buddy = null,
+	UiResource? NeedsYouBuddy = null)
 {
 	public string StatusColor => ActivityIntegration.StatusColor(Status);
 
 	public bool NeedsYou => WaitingCount > 0;
 
-	public static ActivityWidgetModel Build(ActivitySnapshot snapshot, DateTimeOffset now, string? background, string? text)
+	public static ActivityWidgetModel Build(ActivitySnapshot snapshot, DateTimeOffset now, string? background, string? text, BuddyArt? buddy = null)
 	{
 		var current = snapshot.Current;
 		var oldestWaiting = snapshot.Sessions
@@ -32,6 +35,8 @@ internal sealed record ActivityWidgetModel(
 			snapshot.WaitingCount,
 			oldestWaiting?.Project,
 			background,
-			text);
+			text,
+			buddy?.For(current?.Status),
+			buddy?.Named(snapshot.WaitingCount > 0 ? BuddyArt.Stop : BuddyArt.Clear));
 	}
 }

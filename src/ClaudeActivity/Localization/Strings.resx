@@ -80,13 +80,25 @@
     <value>Green while working, amber while waiting for you, grey when idle or when there is no session.</value>
   </data>
   <data name="Widgets.Session.Name" xml:space="preserve">
-    <value>Claude session</value>
+    <value>Claude session (text)</value>
   </data>
   <data name="Widgets.Session.Description" xml:space="preserve">
     <value>What a Claude Code session is doing: project, status in colour, the current tool and for how long. Shows the session waiting longest for you, else the most recent one.</value>
   </data>
+  <data name="Widgets.Buddy.Name" xml:space="preserve">
+    <value>Claude session (buddy)</value>
+  </data>
+  <data name="Widgets.Buddy.Description" xml:space="preserve">
+    <value>An animated pixel buddy that shows what a Claude Code session is doing: typing while working, swinging a tool, waving when it needs you, dozing when idle. The project name sits below it.</value>
+  </data>
+  <data name="Widgets.NeedsYouBuddy.Name" xml:space="preserve">
+    <value>Claude needs you (buddy)</value>
+  </data>
+  <data name="Widgets.NeedsYouBuddy.Description" xml:space="preserve">
+    <value>The pixel buddy walks in the sunshine under "All clear" until a Claude Code session waits for you, then waits at a stop sign on red with the project name.</value>
+  </data>
   <data name="Widgets.NeedsYou.Name" xml:space="preserve">
-    <value>Claude needs you</value>
+    <value>Claude needs you (text)</value>
   </data>
   <data name="Widgets.NeedsYou.Description" xml:space="preserve">
     <value>Turns red when a Claude Code session is waiting for your permission or input, and shows which project.</value>

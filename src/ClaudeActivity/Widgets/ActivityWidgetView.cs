@@ -2,6 +2,7 @@ using ClaudeActivity.Activity;
 using MacroDeck.Localization;
 using MacroDeck.Ui.Components;
 using MacroDeck.Ui.Dsl;
+using MacroDeck.Ui.Model.Resources;
 using MacroDeck.Ui.Runtime;
 
 namespace ClaudeActivity.Widgets;
@@ -18,7 +19,13 @@ internal static class ActivityWidgetView
 	// The tree declares no press event: one would claim the gesture, and the host would then skip the
 	// widget's own flows.
 	public static UiElement Build(string localId, UiState<ActivityWidgetModel> state, int cornerRadius) =>
-		localId == ActivityWidgetTypes.NeedsYouId ? NeedsYou(state, cornerRadius) : Session(state, cornerRadius);
+		localId switch
+		{
+			ActivityWidgetTypes.NeedsYouId => NeedsYou(state, cornerRadius),
+			ActivityWidgetTypes.BuddyId => Buddy(state, cornerRadius),
+			ActivityWidgetTypes.NeedsYouBuddyId => NeedsYouBuddy(state, cornerRadius),
+			_ => Session(state, cornerRadius),
+		};
 
 	private static UiSize SafeArea(int cornerRadius)
 	{
@@ -46,6 +53,57 @@ internal static class ActivityWidgetView
 				UserText(s, UiComponentTextRoles.Secondary)),
 			Text("since", UiText.From(() => s.Value.Since ?? ""), 0.085, UiComponentTextRoles.Muted,
 				UserText(s, UiComponentTextRoles.Muted)),
+		],
+	};
+
+	// The buddy's whole body sits above a one-line caption. Until the animations are registered (or if
+	// they could not be), the caption shows the status word instead.
+	private static UiStack Buddy(UiState<ActivityWidgetModel> s, int cornerRadius) => BuddyStack(
+		"claude-buddy", cornerRadius,
+		UiValue.Optional(() => Colour(s.Value.BackgroundColor)),
+		() => s.Value.Buddy,
+		UiText.Optional(() => s.Value.Buddy is null
+			? UiText.FromLocalized(() => StatusWord(s.Value.Status))
+			: UiText.Of(s.Value.Project ?? "Claude")),
+		UiValue.Optional(() => s.Value.Buddy is null
+			? UiValue.Of(s.Value.StatusColor)
+			: Colour(Tint(s.Value.TextColor, UiComponentTextRoles.Secondary))));
+
+	// Waits at a stop sign on red while a session waits for you, walks in the sun under "All clear" otherwise.
+	private static UiStack NeedsYouBuddy(UiState<ActivityWidgetModel> s, int cornerRadius) => BuddyStack(
+		"claude-needs-you-buddy", cornerRadius,
+		UiValue.Optional(() => s.Value.NeedsYou ? UiValue.Of(ActivityIntegration.Red) : Colour(s.Value.BackgroundColor)),
+		() => s.Value.NeedsYouBuddy,
+		UiText.Optional(() => s.Value.NeedsYou
+			? s.Value.NeedsYouBuddy is not null && s.Value.WaitingProject is { } project
+				? UiText.Of(s.Value.WaitingCount > 1
+					? project + " " + Strings.Widgets.NeedsYou.More((s.Value.WaitingCount - 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
+					: project)
+				: UiText.FromLocalized(() => Strings.Widgets.NeedsYou.Waiting())
+			: UiText.FromLocalized(() => Strings.Widgets.NeedsYou.Clear())),
+		UiValue.Optional(() => Colour(s.Value.NeedsYou ? OnRed : s.Value.TextColor ?? ActivityIntegration.Grey)));
+
+	private static UiStack BuddyStack(string key, int cornerRadius, UiValue<string> background, Func<UiResource?> art,
+		UiText caption, UiValue<string> captionColour) => new()
+	{
+		Key = key,
+		Direction = UiComponentDirections.Vertical,
+		Align = UiComponentAlignments.Center,
+		Justify = UiComponentJustify.Center,
+		Fill = true,
+		Padding = SafeArea(cornerRadius),
+		Background = background,
+		Gap = 0.02,
+		Children =
+		[
+			new UiImage
+			{
+				Key = "buddy",
+				Source = UiValue.Optional(() => art() is { } resource ? UiValue.Of(resource) : UiValue.None<UiResource>()),
+				Transition = UiComponentImageTransitions.Crossfade,
+				Size = UiSize.FromBasis(0.62),
+			},
+			Text("caption", caption, 0.11, UiComponentTextRoles.Secondary, captionColour, UiComponentTextWeights.Medium),
 		],
 	};
 

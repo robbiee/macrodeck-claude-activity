@@ -6,7 +6,9 @@ namespace ClaudeActivity.Widgets;
 internal static class ActivityWidgetTypes
 {
 	public const string SessionId = "session";
+	public const string BuddyId = "buddy";
 	public const string NeedsYouId = "needs-you";
+	public const string NeedsYouBuddyId = "needs-you-buddy";
 
 	public static bool Matches(string widgetTypeAttribute, string localId) =>
 		string.Equals(widgetTypeAttribute, localId, StringComparison.Ordinal)
@@ -20,7 +22,19 @@ internal static class ActivityWidgetTypes
 			SupportsFlows = true,
 			AppearanceProperties = [WidgetAppearanceProperty.BackgroundColor, WidgetAppearanceProperty.LabelColor],
 		},
+		new(BuddyId, Strings.Widgets.Buddy.Name(), Strings.Widgets.Buddy.Description(),
+			DefaultData: "{}", DataSchema: Schema, HasConfiguration: false)
+		{
+			SupportsFlows = true,
+			AppearanceProperties = [WidgetAppearanceProperty.BackgroundColor, WidgetAppearanceProperty.LabelColor],
+		},
 		new(NeedsYouId, Strings.Widgets.NeedsYou.Name(), Strings.Widgets.NeedsYou.Description(),
+			DefaultData: "{}", DataSchema: Schema, HasConfiguration: false)
+		{
+			SupportsFlows = true,
+			AppearanceProperties = [WidgetAppearanceProperty.BackgroundColor, WidgetAppearanceProperty.LabelColor],
+		},
+		new(NeedsYouBuddyId, Strings.Widgets.NeedsYouBuddy.Name(), Strings.Widgets.NeedsYouBuddy.Description(),
 			DefaultData: "{}", DataSchema: Schema, HasConfiguration: false)
 		{
 			SupportsFlows = true,

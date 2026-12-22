@@ -56,8 +56,10 @@ Requires `curl` (part of macOS) and Claude Code with hooks support.
 
 | Widget | Shows |
 |---|---|
-| Claude session | project, status in colour (green working, amber waiting, grey idle), current tool and how long. Picks the session waiting longest for you, else the most recent one |
-| Claude needs you | dark "All clear" until a session waits for your permission, then red "Needs you" with the project and how many more are waiting |
+| Claude session (text) | project, status in colour (green working, amber waiting, grey idle), current tool and how long. Picks the session waiting longest for you, else the most recent one |
+| Claude session (buddy) | the same session as an animated pixel character with the project name under it: typing while working, swinging a tool while a tool runs, waving with a "!" when it needs you, dozing when idle |
+| Claude needs you (text) | dark "All clear" until a session waits for your permission, then red "Needs you" with the project and how many more are waiting |
+| Claude needs you (buddy) | the buddy walks in the sunshine under "All clear", then waits at a stop sign on red, "!" popping out of him, with the waiting project and how many more |
 
 ## Variables
 
@@ -97,5 +99,5 @@ build to the Creator Portal.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The icon was made with AI assistance, as the
+MIT, see [LICENSE](LICENSE). The icon and the buddy animations (drawn by `tools/buddy/make_buddy.py`, run it to regenerate `tools/buddy/gifs`) were made with AI assistance, as the
 manifest's `ai` block declares. Not affiliated with or endorsed by Anthropic or Macro Deck.

@@ -23,6 +23,7 @@ internal sealed partial class ActivityIntegration : IPluginIntegration, IVariabl
 
 	private readonly ILogger _logger;
 	private readonly ActivityTracker _tracker;
+	private readonly Widgets.BuddyArt _buddy = new();
 	private readonly Lock _pushGate = new();
 	private IIntegrationContext? _context;
 	private bool _pushPending;
@@ -38,12 +39,14 @@ internal sealed partial class ActivityIntegration : IPluginIntegration, IVariabl
 
 	public IReadOnlyList<VariableDefinition> Variables { get; }
 
-	public Task InitializeAsync(IIntegrationContext context)
+	public async Task InitializeAsync(IIntegrationContext context)
 	{
 		_context = context;
 		_tracker.Changed -= OnActivityChanged;
 		_tracker.Changed += OnActivityChanged;
-		return Task.CompletedTask;
+		await _buddy.RegisterAsync(context.UiResources, _logger, CancellationToken.None).ConfigureAwait(false);
+		// Buddy widgets opened before the animations were registered show text until told otherwise.
+		ActivityChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	public Task ShutdownAsync()

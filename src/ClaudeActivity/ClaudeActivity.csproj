@@ -42,4 +42,7 @@
         <InternalsVisibleTo Include="ClaudeActivity.Tests" />
     </ItemGroup>
 
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\tools\buddy\gifs\*.gif" LogicalName="buddy-%(Filename).gif" />
+    </ItemGroup>
 </Project>

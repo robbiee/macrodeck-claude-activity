@@ -20,6 +20,13 @@ internal static class ActivityWidgetPreviews
 	[UiPreview("Session running a tool", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
 	public static UiElement Tool() => Of(ActivityWidgetTypes.SessionId, Session(ActivityStatus.Tool, "Edit · UsageClient.cs", "<1m"));
 
+	// The renderer cannot serve the buddy's GIFs, so this shows the caption the buddy falls back to.
+	[UiPreview("Buddy without its animations", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
+	public static UiElement BuddyFallback() => Of(ActivityWidgetTypes.BuddyId, Session(ActivityStatus.Tool, "Edit · UsageClient.cs", "<1m"));
+
+	[UiPreview("Needs you buddy without its animations", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
+	public static UiElement NeedsYouBuddyFallback() => Of(ActivityWidgetTypes.NeedsYouBuddyId, ActivityIntegration.SampleModel(waiting: true));
+
 	[UiPreview("Session working", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
 	public static UiElement Working() => Of(ActivityWidgetTypes.SessionId, Session(ActivityStatus.Working, "Read · README.md", "3m"));
 
