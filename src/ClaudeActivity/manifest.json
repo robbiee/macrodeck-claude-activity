@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schemas.macro-deck.app/plugin-manifest-v1.schema.json",
+  "manifestVersion": 1,
+  "id": "io.tokiolabs.claude-activity",
+  "name": "Claude Activity",
+  "version": "1.0.0",
+  "description": "Shows what Claude Code is doing on your deck: working, running a tool, idle, or waiting for your permission. Uses Claude Code hooks; nothing leaves your computer.",
+  "icon": "Assets/icon.svg",
+  "entrypoints": {
+    "osx-arm64": {
+      "executable": "runtimes/osx-arm64/ClaudeActivity.dll",
+      "runtime": {
+        "kind": "FrameworkDependent",
+        "dotnetVersion": "10.0"
+      }
+    }
+  },
+  "publisher": {
+    "name": "Tokio Labs"
+  },
+  "license": "Proprietary",
+  "repository": "https://github.com/robbiee/macrodeck-claude-activity",
+  "compatibility": {
+    "macroDeck": ">=3.1.0"
+  },
+  "permissions": [
+    "host:variables",
+    "host:widget-types",
+    "fs:user-files"
+  ],
+  "ai": {
+    "interaction": false,
+    "generatedContent": false,
+    "generatedAssets": false
+  }
+}

@@ -1,0 +1,37 @@
+using ClaudeActivity.Activity;
+
+namespace ClaudeActivity.Widgets;
+
+/// <summary>What a widget shows, built from one snapshot. Immutable so the UI can diff it.</summary>
+internal sealed record ActivityWidgetModel(
+	ActivityStatus? Status,
+	string? Project,
+	string? ToolText,
+	string? Since,
+	int WaitingCount,
+	string? WaitingProject,
+	string? BackgroundColor,
+	string? TextColor)
+{
+	public string StatusColor => ActivityIntegration.StatusColor(Status);
+
+	public bool NeedsYou => WaitingCount > 0;
+
+	public static ActivityWidgetModel Build(ActivitySnapshot snapshot, DateTimeOffset now, string? background, string? text)
+	{
+		var current = snapshot.Current;
+		var oldestWaiting = snapshot.Sessions
+			.Where(s => s.Status == ActivityStatus.Waiting)
+			.OrderBy(s => s.StatusSince)
+			.FirstOrDefault();
+		return new ActivityWidgetModel(
+			current?.Status,
+			current?.Project,
+			current?.ToolText,
+			current is null ? null : ActivityTracker.Elapsed(now - current.StatusSince),
+			snapshot.WaitingCount,
+			oldestWaiting?.Project,
+			background,
+			text);
+	}
+}

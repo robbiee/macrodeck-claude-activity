@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The default-language file. Every translation is checked against it and the fallback chain ends
+       here, so it is required even for a plugin that ships one language. Add a language by adding
+       Localization/Strings.<culture>.resx beside it (Strings.de.resx, Strings.pt-BR.resx).
+       A dotted key becomes a nested class: Actions.LogMessage.Name is Strings.Actions.LogMessage.Name(). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Variables.Sessions.Name" xml:space="preserve">
+    <value>Claude sessions</value>
+  </data>
+  <data name="Variables.Sessions.Description" xml:space="preserve">
+    <value>How many Claude Code sessions are active.</value>
+  </data>
+  <data name="Variables.Waiting.Name" xml:space="preserve">
+    <value>Claude sessions waiting</value>
+  </data>
+  <data name="Variables.Waiting.Description" xml:space="preserve">
+    <value>How many Claude Code sessions are waiting for your permission or input.</value>
+  </data>
+  <data name="Variables.Hooks.Name" xml:space="preserve">
+    <value>Claude hooks status</value>
+  </data>
+  <data name="Variables.Hooks.Description" xml:space="preserve">
+    <value>connected once a Claude Code hook event has arrived since Macro Deck started, otherwise no_events.</value>
+  </data>
+  <data name="Variables.Current.Status.Name" xml:space="preserve">
+    <value>Claude session status</value>
+  </data>
+  <data name="Variables.Current.Project.Name" xml:space="preserve">
+    <value>Claude session project</value>
+  </data>
+  <data name="Variables.Current.Tool.Name" xml:space="preserve">
+    <value>Claude session tool</value>
+  </data>
+  <data name="Variables.Current.Since.Name" xml:space="preserve">
+    <value>Claude session status since</value>
+  </data>
+  <data name="Variables.Current.Color.Name" xml:space="preserve">
+    <value>Claude session colour</value>
+  </data>
+  <data name="Variables.Slot.Status.Name" xml:space="preserve">
+    <value>Claude session {slot} status</value>
+  </data>
+  <data name="Variables.Slot.Project.Name" xml:space="preserve">
+    <value>Claude session {slot} project</value>
+  </data>
+  <data name="Variables.Slot.Tool.Name" xml:space="preserve">
+    <value>Claude session {slot} tool</value>
+  </data>
+  <data name="Variables.Slot.Since.Name" xml:space="preserve">
+    <value>Claude session {slot} status since</value>
+  </data>
+  <data name="Variables.Slot.Color.Name" xml:space="preserve">
+    <value>Claude session {slot} colour</value>
+  </data>
+  <data name="Variables.Status.Description" xml:space="preserve">
+    <value>working, tool, waiting, idle or none. Without a number: the session waiting longest for you, else the most recently active one.</value>
+  </data>
+  <data name="Variables.Project.Description" xml:space="preserve">
+    <value>The folder the Claude Code session runs in.</value>
+  </data>
+  <data name="Variables.Tool.Description" xml:space="preserve">
+    <value>The tool running now or last, with a short target, e.g. Edit · README.md. Empty before the first tool.</value>
+  </data>
+  <data name="Variables.Since.Description" xml:space="preserve">
+    <value>How long the session has had its current status, e.g. 3m.</value>
+  </data>
+  <data name="Variables.Color.Description" xml:space="preserve">
+    <value>Green while working, amber while waiting for you, grey when idle or when there is no session.</value>
+  </data>
+  <data name="Widgets.Session.Name" xml:space="preserve">
+    <value>Claude session</value>
+  </data>
+  <data name="Widgets.Session.Description" xml:space="preserve">
+    <value>What a Claude Code session is doing: project, status in colour, the current tool and for how long. Shows the session waiting longest for you, else the most recent one.</value>
+  </data>
+  <data name="Widgets.NeedsYou.Name" xml:space="preserve">
+    <value>Claude needs you</value>
+  </data>
+  <data name="Widgets.NeedsYou.Description" xml:space="preserve">
+    <value>Turns red when a Claude Code session is waiting for your permission or input, and shows which project.</value>
+  </data>
+  <data name="Widgets.NeedsYou.Waiting" xml:space="preserve">
+    <value>Needs you</value>
+  </data>
+  <data name="Widgets.NeedsYou.Clear" xml:space="preserve">
+    <value>All clear</value>
+  </data>
+  <data name="Widgets.NeedsYou.More" xml:space="preserve">
+    <value>+{count} more</value>
+  </data>
+  <data name="Status.Working" xml:space="preserve">
+    <value>Working</value>
+  </data>
+  <data name="Status.Tool" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Status.Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Status.Idle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="Status.None" xml:space="preserve">
+    <value>No session</value>
+  </data>
+</root>
