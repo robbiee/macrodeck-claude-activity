@@ -1,11 +1,17 @@
 # Claude Activity: a Macro Deck 3 plugin
 
+<a href="https://macro-deck.app/store/io.tokiolabs.claude-activity">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://assets.macro-deck.app/branding/Open%20in%20the%20Macro%20Deck%20Store%20Badge%20Dark.png">
+    <img alt="Open in the Macro Deck Store" src="https://assets.macro-deck.app/branding/Open%20in%20the%20Macro%20Deck%20Store%20Badge%20Light.png" height="56">
+  </picture>
+</a>
+
 Shows what Claude Code is doing on your Macro Deck tiles: which project a session is in, whether it is
 working, running a tool, idle, or **waiting for your permission**, and for how long. Built for
-Macro Deck 3.1 on macOS (Apple Silicon). Published by Tokio Labs.
+Macro Deck 3.1 on macOS (Apple Silicon). Published by tokiolabs.
 
-Not affiliated with or endorsed by Anthropic. It reads only the hook events Claude Code sends on your
-own computer.
+It reads only the hook events Claude Code sends on your own computer.
 
 ## How it works
 
@@ -88,3 +94,8 @@ macrodeck-plugin run --project src/ClaudeActivity --stub-host --mode Managed
 [AGENTS.md](AGENTS.md) holds the Macro Deck plugin rules from the official template. A GitHub release
 runs `.github/workflows/release.yml`, which builds, tests, runs the conformance suite and uploads the
 build to the Creator Portal.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The icon was made with AI assistance, as the
+manifest's `ai` block declares. Not affiliated with or endorsed by Anthropic or Macro Deck.
