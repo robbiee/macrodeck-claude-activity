@@ -13,6 +13,9 @@ internal sealed class HookFiles(string directory)
 	public const string EndpointName = "endpoint";
 	public const string HeaderName = "header";
 	public const string ConfigName = "hooks.json";
+	public const string MergeName = "merge-hooks.js";
+	public const string InstallName = "install-hooks.sh";
+	public const string RemoveName = "remove-hooks.sh";
 
 	public static HookFiles ForCurrentUser() =>
 		new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude", "macrodeck"));
@@ -28,7 +31,21 @@ internal sealed class HookFiles(string directory)
 		WriteFile(EndpointName, endpoint.AbsoluteUri + "\n", UnixFileMode.UserRead | UnixFileMode.UserWrite);
 		WriteFile(ScriptName, Script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 		WriteFile(ConfigName, HookConfig(ScriptPath), UnixFileMode.UserRead | UnixFileMode.UserWrite);
+		// Setup scripts: the plugin never edits the hooks file itself; you run install-hooks.sh when you
+		// want the hooks, and remove-hooks.sh to take them out again.
+		const UnixFileMode executable = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+		WriteFile(MergeName, MergeScript.Value, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+		WriteFile(InstallName, SetupScript("install"), executable);
+		WriteFile(RemoveName, SetupScript("remove"), executable);
 	}
+
+	private static readonly Lazy<string> MergeScript = new(() =>
+	{
+		using var stream = typeof(HookFiles).Assembly.GetManifestResourceStream(MergeName)
+			?? throw new InvalidOperationException(MergeName + " is not embedded");
+		using var reader = new StreamReader(stream);
+		return reader.ReadToEnd();
+	});
 
 	/// <summary>Removes the endpoint so the hook stops posting to a port that is gone. The script stays,
 	/// because settings.json still points at it.</summary>
@@ -64,6 +81,16 @@ internal sealed class HookFiles(string directory)
 		curl -s --max-time 1 -X POST -H "Content-Type: application/json" -H @"$DIR/header" \
 		  --data-binary @- "$URL" >/dev/null 2>&1
 		exit 0
+
+		""";
+
+	internal static string SetupScript(string mode) => $$"""
+		#!/bin/sh
+		# Claude Activity for Macro Deck: {{(mode == "install" ? "adds its hooks to" : "removes its hooks from")}} ~/.claude/settings.json,
+		# keeping every other hook. The previous file is kept as settings.json.bak-macrodeck.
+		DIR="$HOME/.claude/macrodeck"
+		/usr/bin/osascript -l JavaScript "$DIR/{{MergeName}}" {{mode}} "$HOME/.claude/settings.json" "$DIR/{{ConfigName}}"
+		{{(mode == "install" ? "echo \"Start a new Claude Code session to use them.\"" : "")}}
 
 		""";
 

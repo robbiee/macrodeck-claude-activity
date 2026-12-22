@@ -44,5 +44,6 @@
 
     <ItemGroup>
         <EmbeddedResource Include="..\..\tools\buddy\gifs\*.gif" LogicalName="buddy-%(Filename).gif" />
+        <EmbeddedResource Include="Hooks\merge-hooks.js" LogicalName="merge-hooks.js" />
     </ItemGroup>
 </Project>

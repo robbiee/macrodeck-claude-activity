@@ -2,7 +2,7 @@
   "$schema": "https://schemas.macro-deck.app/plugin-manifest-v1.schema.json",
   "manifestVersion": 1,
   "id": "io.tokiolabs.claude-activity",
-  "name": "Claude Activity",
+  "name": "Claude Activity for Mac",
   "version": "1.0.0",
   "description": "Shows what Claude Code is doing on your deck: working, running a tool, idle, or waiting for your permission. Uses Claude Code hooks; nothing leaves your computer.",
   "icon": "Assets/icon.svg",

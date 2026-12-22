@@ -275,6 +275,46 @@ public sealed class HookFilesTests
 	}
 
 	[Test]
+	public void Install_and_remove_scripts_merge_and_unmerge_the_hooks()
+	{
+		if (!OperatingSystem.IsMacOS()) Assert.Ignore("osascript is macOS only");
+		var home = _directory;
+		var files = new HookFiles(Path.Combine(home, ".claude", "macrodeck"));
+		files.WriteEndpoint(new Uri("http://127.0.0.1:51234/claude-activity/event"), "abc");
+		var target = Path.Combine(home, ".claude", "settings.json");
+		const string original = """{"model":"x","hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"other.sh"}]}]}}""";
+		File.WriteAllText(target, original);
+
+		string Run(string script)
+		{
+			var psi = new System.Diagnostics.ProcessStartInfo("/bin/sh") { RedirectStandardOutput = true, UseShellExecute = false };
+			psi.ArgumentList.Add(Path.Combine(files.Directory, script));
+			psi.Environment["HOME"] = home;
+			psi.Environment.Remove("CODEX_HOME");
+			using var process = System.Diagnostics.Process.Start(psi)!;
+			var output = process.StandardOutput.ReadToEnd();
+			process.WaitForExit();
+			Assert.That(process.ExitCode, Is.Zero, output);
+			return output;
+		}
+
+		Assert.That(Run(HookFiles.InstallName), Does.Contain("Added hooks"));
+		var merged = File.ReadAllText(target);
+		Assert.That(merged, Does.Contain(files.ScriptPath).And.Contain("other.sh").And.Contain("\"model\""));
+		Assert.That(Run(HookFiles.InstallName), Does.Contain("already there"));
+		Assert.That(File.ReadAllText(target), Is.EqualTo(merged));
+		Assert.That(File.Exists(target + ".bak-macrodeck"), Is.True);
+
+		Assert.That(Run(HookFiles.RemoveName), Does.Contain("Removed hooks"));
+		using var after = JsonDocument.Parse(File.ReadAllText(target));
+		using var before = JsonDocument.Parse(original);
+		Assert.That(JsonNodeEquals(after.RootElement, before.RootElement), Is.True, File.ReadAllText(target));
+	}
+
+	private static bool JsonNodeEquals(JsonElement a, JsonElement b)
+		=> System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(a.GetRawText()), System.Text.Json.Nodes.JsonNode.Parse(b.GetRawText()));
+
+	[Test]
 	public void Deleting_the_endpoint_keeps_the_script()
 	{
 		var files = new HookFiles(_directory);

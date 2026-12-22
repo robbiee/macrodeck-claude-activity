@@ -1,4 +1,4 @@
-# Claude Activity: a Macro Deck 3 plugin
+# Claude Activity for Mac: a Macro Deck 3 plugin
 
 <a href="https://macro-deck.app/store/io.tokiolabs.claude-activity">
   <picture>
@@ -19,9 +19,9 @@ It reads only the hook events Claude Code sends on your own computer.
 Claude Code ──hook──▶ ~/.claude/macrodeck/hook.sh ──curl, loopback only──▶ plugin ──▶ variables and widgets
 ```
 
-- When the plugin starts it writes three files to `~/.claude/macrodeck/`: `hook.sh`, `endpoint` (the
-  plugin's loopback URL, which changes with every start) and `header` (a random token for this run,
-  readable by you only). On a normal stop it removes `endpoint` and `header`.
+- When the plugin starts it writes to `~/.claude/macrodeck/`: `hook.sh`, `hooks.json` (the entries to add), the setup
+  scripts `install-hooks.sh` / `remove-hooks.sh` / `merge-hooks.js`, `endpoint` (the plugin's loopback URL,
+  which changes with every start) and `header` (a random token for this run, readable by you only). On a normal stop it removes `endpoint` and `header`.
 - Claude Code runs `hook.sh` on each hook event and pipes the event's JSON to it. The script posts it to
   the plugin with `curl --max-time 1` and always exits 0, so Claude Code is never slowed down or broken,
   whether or not Macro Deck is running.
@@ -40,17 +40,31 @@ Claude Code ──hook──▶ ~/.claude/macrodeck/hook.sh ──curl, loopback
 | Notification ("waiting for your input" reminder) | stays `idle` |
 | SessionEnd | removed |
 
+## Requirements
+
+- A Mac with Apple Silicon (M1 or later).
+- Macro Deck 3.1 or later.
+- [Claude Code](https://claude.com/claude-code) with hooks (any current version), in the terminal or an editor.
+- `curl` (part of macOS).
+
 ## Setup
 
-1. Install the plugin in Macro Deck and let it start once. It writes `~/.claude/macrodeck/hooks.json`.
-2. Merge the `hooks` block from that file into `~/.claude/settings.json` (create the file if it does not
-   exist). It runs `~/.claude/macrodeck/hook.sh` on SessionStart, UserPromptSubmit, PreToolUse,
-   PostToolUse, Notification, Stop and SessionEnd. Keep any hooks you already have.
+1. In Macro Deck open **Plugins**, search the Store for **Claude Activity for Mac** and install it. When it
+   starts it writes its files to `~/.claude/macrodeck/`, including `hooks.json` (the hook entries) and two
+   small setup scripts. It does **not** change your Claude Code settings by itself.
+2. Add the hooks, when you are ready, by running this once in Terminal:
+
+   ```sh
+   sh ~/.claude/macrodeck/install-hooks.sh
+   ```
+
+   It adds an entry that runs `~/.claude/macrodeck/hook.sh` to each event in `~/.claude/settings.json`, keeps every
+   hook you already have, saves the previous file as `settings.json.bak-macrodeck`, and does nothing if the
+   entries are already there. You can also copy the `hooks` block from `~/.claude/macrodeck/hooks.json` by hand.
 3. Start a new Claude Code session. `claude_activity_hooks` turns `connected` with the first event.
 
-To remove: delete those hook entries from `~/.claude/settings.json` and the `~/.claude/macrodeck` folder.
-
-Requires `curl` (part of macOS) and Claude Code with hooks support.
+To remove: run `sh ~/.claude/macrodeck/remove-hooks.sh` (takes out only this plugin's entries), uninstall the
+plugin in Macro Deck, then delete the `~/.claude/macrodeck` folder.
 
 ## Widgets
 
