@@ -47,9 +47,9 @@ internal static class ActivityWidgetView
 		[
 			Text("project", UiText.From(() => s.Value.Project ?? "Claude"), 0.115, UiComponentTextRoles.Secondary,
 				UserText(s, UiComponentTextRoles.Secondary), UiComponentTextWeights.Medium),
-			Text("status", UiText.FromLocalized(() => StatusWord(s.Value.Status)), 0.17, UiComponentTextRoles.Primary,
-				UiValue.From(() => s.Value.StatusColor), UiComponentTextWeights.SemiBold),
-			Text("tool", UiText.From(() => s.Value.ToolText ?? ""), 0.095, UiComponentTextRoles.Secondary,
+			Text("status", UiText.FromLocalized(() => s.Value.SetupNeeded ? Strings.Setup.Title() : StatusWord(s.Value.Status)), 0.17, UiComponentTextRoles.Primary,
+				UiValue.From(() => s.Value.SetupNeeded ? ActivityIntegration.Amber : s.Value.StatusColor), UiComponentTextWeights.SemiBold),
+			Text("tool", UiText.Optional(() => s.Value.SetupNeeded ? UiText.Of(Strings.Setup.Hint()) : UiText.Of(s.Value.ToolText ?? "")), 0.095, UiComponentTextRoles.Secondary,
 				UserText(s, UiComponentTextRoles.Secondary)),
 			Text("since", UiText.From(() => s.Value.Since ?? ""), 0.085, UiComponentTextRoles.Muted,
 				UserText(s, UiComponentTextRoles.Muted)),
@@ -62,10 +62,14 @@ internal static class ActivityWidgetView
 		"claude-buddy", cornerRadius,
 		UiValue.Optional(() => Colour(s.Value.BackgroundColor)),
 		() => s.Value.Buddy,
-		UiText.Optional(() => s.Value.Buddy is null
+		UiText.Optional(() => s.Value.SetupNeeded
+			? UiText.FromLocalized(() => Strings.Setup.Hint())
+			: s.Value.Buddy is null
 			? UiText.FromLocalized(() => StatusWord(s.Value.Status))
 			: UiText.Of(s.Value.Project ?? "Claude")),
-		UiValue.Optional(() => s.Value.Buddy is null
+		UiValue.Optional(() => s.Value.SetupNeeded
+			? UiValue.Of(ActivityIntegration.Amber)
+			: s.Value.Buddy is null
 			? UiValue.Of(s.Value.StatusColor)
 			: Colour(Tint(s.Value.TextColor, UiComponentTextRoles.Secondary))));
 
@@ -80,8 +84,10 @@ internal static class ActivityWidgetView
 					? project + " " + Strings.Widgets.NeedsYou.More((s.Value.WaitingCount - 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
 					: project)
 				: UiText.FromLocalized(() => Strings.Widgets.NeedsYou.Waiting())
+			: s.Value.SetupNeeded
+			? UiText.FromLocalized(() => Strings.Setup.Hint())
 			: UiText.FromLocalized(() => Strings.Widgets.NeedsYou.Clear())),
-		UiValue.Optional(() => Colour(s.Value.NeedsYou ? OnRed : s.Value.TextColor ?? ActivityIntegration.Grey)));
+		UiValue.Optional(() => Colour(s.Value.NeedsYou ? OnRed : s.Value.SetupNeeded ? ActivityIntegration.Amber : s.Value.TextColor ?? ActivityIntegration.Grey)));
 
 	private static UiStack BuddyStack(string key, int cornerRadius, UiValue<string> background, Func<UiResource?> art,
 		UiText caption, UiValue<string> captionColour) => new()
@@ -119,11 +125,13 @@ internal static class ActivityWidgetView
 		Gap = 0.03,
 		Children =
 		[
-			Text("headline", UiText.FromLocalized(() => s.Value.NeedsYou ? Strings.Widgets.NeedsYou.Waiting() : Strings.Widgets.NeedsYou.Clear()),
+			Text("headline", UiText.FromLocalized(() => s.Value.NeedsYou ? Strings.Widgets.NeedsYou.Waiting()
+					: s.Value.SetupNeeded ? Strings.Setup.Title() : Strings.Widgets.NeedsYou.Clear()),
 				0.15, UiComponentTextRoles.Primary,
-				UiValue.Optional(() => Colour(s.Value.NeedsYou ? OnRed : s.Value.TextColor ?? ActivityIntegration.Grey)),
+				UiValue.Optional(() => Colour(s.Value.NeedsYou ? OnRed : s.Value.SetupNeeded ? ActivityIntegration.Amber : s.Value.TextColor ?? ActivityIntegration.Grey)),
 				UiComponentTextWeights.SemiBold),
-			Text("project", UiText.From(() => s.Value.NeedsYou ? s.Value.WaitingProject ?? "" : ""), 0.105, UiComponentTextRoles.Secondary,
+			Text("project", UiText.Optional(() => s.Value.NeedsYou ? UiText.Of(s.Value.WaitingProject ?? "")
+					: s.Value.SetupNeeded ? UiText.Of(Strings.Setup.Hint()) : UiText.Of("")), 0.105, UiComponentTextRoles.Secondary,
 				OnRedOr(s, UiComponentTextRoles.Secondary), UiComponentTextWeights.Medium),
 			Text("more", UiText.Optional(() => s.Value.WaitingCount > 1
 					? UiText.Of(Strings.Widgets.NeedsYou.More((s.Value.WaitingCount - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)))

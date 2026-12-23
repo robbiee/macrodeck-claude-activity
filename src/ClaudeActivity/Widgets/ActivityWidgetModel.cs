@@ -14,13 +14,17 @@ internal sealed record ActivityWidgetModel(
 	string? BackgroundColor,
 	string? TextColor,
 	UiResource? Buddy = null,
-	UiResource? NeedsYouBuddy = null)
+	UiResource? NeedsYouBuddy = null,
+	bool SetupNeeded = false)
 {
 	public string StatusColor => ActivityIntegration.StatusColor(Status);
 
 	public bool NeedsYou => WaitingCount > 0;
 
-	public static ActivityWidgetModel Build(ActivitySnapshot snapshot, DateTimeOffset now, string? background, string? text, BuddyArt? buddy = null)
+	/// <param name="hooksInstalled">Whether ~/.claude/settings.json runs this plugin's hook. With no event yet
+	/// and no hook there, the widgets ask you to set the hooks up.</param>
+	public static ActivityWidgetModel Build(ActivitySnapshot snapshot, DateTimeOffset now, string? background, string? text, BuddyArt? buddy = null,
+		bool hooksInstalled = true)
 	{
 		var current = snapshot.Current;
 		var oldestWaiting = snapshot.Sessions
@@ -37,6 +41,7 @@ internal sealed record ActivityWidgetModel(
 			background,
 			text,
 			buddy?.For(current?.Status),
-			buddy?.Named(snapshot.WaitingCount > 0 ? BuddyArt.Stop : BuddyArt.Clear));
+			buddy?.Named(snapshot.WaitingCount > 0 ? BuddyArt.Stop : BuddyArt.Clear),
+			snapshot.LastEventAt is null && !hooksInstalled);
 	}
 }

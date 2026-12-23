@@ -63,6 +63,9 @@ Claude Code ──hook──▶ ~/.claude/macrodeck/hook.sh ──curl, loopback
    entries are already there. You can also copy the `hooks` block from `~/.claude/macrodeck/hooks.json` by hand.
 3. Start a new Claude Code session. `claude_activity_hooks` turns `connected` with the first event.
 
+Until the hooks are in `~/.claude/settings.json` and no event has come in, the tiles say **Set up hooks**
+("run install-hooks.sh") in amber instead of "No session" or "All clear".
+
 To remove: run `sh ~/.claude/macrodeck/remove-hooks.sh` (takes out only this plugin's entries), uninstall the
 plugin in Macro Deck, then delete the `~/.claude/macrodeck` folder.
 
@@ -83,7 +86,7 @@ All names start with `claude_activity_`.
 |---|---|
 | `sessions` | active sessions |
 | `waiting` | sessions waiting for you |
-| `hooks` | `connected` once an event has arrived since Macro Deck started, else `no_events` |
+| `hooks` | `connected` once an event has arrived since Macro Deck started; `no_events` while the hooks are set up but nothing came yet; `not_installed` when `~/.claude/settings.json` does not run the plugin's hook |
 | `status`, `project`, `tool`, `since`, `color` | the session a single tile shows (waiting first, else most recent) |
 | `s1_*` to `s4_*` | the same five for up to four sessions, in the order they started |
 
@@ -96,6 +99,8 @@ backgrounds.
 - If Macro Deck is killed rather than stopped, `endpoint` stays behind until the next start. The hook
   then gets "connection refused" at once and exits 0.
 - A session started before the plugin shows up with its next event.
+- The setup check reads only `~/.claude/settings.json`. If you put the hooks in a project's settings instead,
+  the tiles ask for setup until the first event arrives.
 
 ## Development
 
@@ -113,5 +118,15 @@ build to the Creator Portal.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The icon and the buddy animations (drawn by `tools/buddy/make_buddy.py`, run it to regenerate `tools/buddy/gifs`) were made with AI assistance, as the
-manifest's `ai` block declares. Not affiliated with or endorsed by Anthropic or Macro Deck.
+MIT, see [LICENSE](LICENSE).
+
+The manifest's `ai` block declares AI-generated assets. What that covers, image by image:
+
+- **Icon** (`src/ClaudeActivity/Assets/icon.svg`): made with AI assistance.
+- **Buddy animations** (the GIFs on the buddy widgets): an original pixel character, drawn by code written with
+  AI assistance (`tools/buddy/make_buddy.py`; run it to regenerate `tools/buddy/gifs`). Not Anthropic's mascot.
+- **Store screenshots** (`docs/`): real, unedited captures of the plugin on a Macro Deck, at most cropped. No AI.
+- **Store banner** (`docs/store-banner.png`): an AI-assisted layout (icon, name, short text) around a real,
+  unedited deck screenshot, only cropped by its frame.
+
+Not affiliated with or endorsed by Anthropic or Macro Deck.

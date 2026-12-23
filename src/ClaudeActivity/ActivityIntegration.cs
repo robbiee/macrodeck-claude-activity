@@ -1,4 +1,5 @@
 using ClaudeActivity.Activity;
+using ClaudeActivity.Hooks;
 using MacroDeck.Localization;
 using MacroDeck.Sdk;
 using MacroDeck.Sdk.Actions;
@@ -23,13 +24,15 @@ internal sealed partial class ActivityIntegration : IPluginIntegration, IVariabl
 
 	private readonly ILogger _logger;
 	private readonly ActivityTracker _tracker;
+	private readonly HookSetup _setup;
 	private readonly Widgets.BuddyArt _buddy = new();
 	private readonly Lock _pushGate = new();
 	private IIntegrationContext? _context;
 	private bool _pushPending;
 
-	public ActivityIntegration(ILogger logger, ActivityTracker tracker)
+	public ActivityIntegration(ILogger logger, ActivityTracker tracker, HookSetup setup)
 	{
+		_setup = setup;
 		_logger = logger.ForContext<ActivityIntegration>();
 		_tracker = tracker;
 		Variables = BuildVariables();
@@ -113,16 +116,16 @@ internal sealed partial class ActivityIntegration : IPluginIntegration, IVariabl
 	public ValueTask<VariableReading> ReadAsync(string localId, CancellationToken cancellationToken = default)
 	{
 		var now = DateTimeOffset.UtcNow;
-		return ValueTask.FromResult(Read(localId.Replace('-', '_'), _tracker.Snapshot(now), now));
+		return ValueTask.FromResult(Read(localId.Replace('-', '_'), _tracker.Snapshot(now), now, _setup.IsInstalled(now)));
 	}
 
-	internal static VariableReading Read(string id, ActivitySnapshot snapshot, DateTimeOffset now)
+	internal static VariableReading Read(string id, ActivitySnapshot snapshot, DateTimeOffset now, bool hooksInstalled = true)
 	{
 		switch (id)
 		{
 			case "sessions": return VariableReading.Of(snapshot.Sessions.Count);
 			case "waiting": return VariableReading.Of(snapshot.WaitingCount);
-			case "hooks": return VariableReading.Of(snapshot.LastEventAt is null ? "no_events" : "connected");
+			case "hooks": return VariableReading.Of(HooksId(snapshot, hooksInstalled));
 		}
 
 		SessionState? session;
@@ -148,6 +151,11 @@ internal sealed partial class ActivityIntegration : IPluginIntegration, IVariabl
 			_ => VariableReading.Unavailable,
 		};
 	}
+
+	// connected: an event arrived since Macro Deck started. no_events: the hook is in settings.json but
+	// nothing came yet. not_installed: neither, so the hooks were probably never added.
+	internal static string HooksId(ActivitySnapshot snapshot, bool hooksInstalled) =>
+		snapshot.LastEventAt is not null ? "connected" : hooksInstalled ? "no_events" : "not_installed";
 
 	internal static string StatusId(ActivityStatus? status) => status switch
 	{

@@ -190,6 +190,52 @@ public sealed class VariableTests
 	public void Hooks_status_shows_whether_any_event_arrived()
 	{
 		Assert.That(ActivityIntegration.Read("hooks", ActivitySnapshot.Empty, T0).ToString(), Does.Contain("no_events"));
+		Assert.That(ActivityIntegration.Read("hooks", ActivitySnapshot.Empty, T0, hooksInstalled: false).ToString(), Does.Contain("not_installed"));
+		var tracker = new ActivityTracker();
+		tracker.Apply(new HookEvent("a", "SessionStart", "/src/app", null, null, false), T0);
+		// Hooks in a project's settings still work: an event that arrives counts as connected.
+		Assert.That(ActivityIntegration.Read("hooks", tracker.Snapshot(T0), T0, hooksInstalled: false).ToString(), Does.Contain("connected"));
+	}
+
+	[Test]
+	public void Finds_the_plugin_hook_among_other_hooks()
+	{
+		const string script = "/Users/me/.claude/macrodeck/hook.sh";
+		using var ours = JsonDocument.Parse(HookFiles.HookConfig(script));
+		Assert.That(HookSetup.Contains(ours.RootElement, script), Is.True);
+
+		using var others = JsonDocument.Parse("""{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"/usr/local/bin/notify"}]}]},"model":"x"}""");
+		Assert.That(HookSetup.Contains(others.RootElement, script), Is.False);
+
+		using var empty = JsonDocument.Parse("""{"hooks":{"Stop":"oops"},"permissions":{}}""");
+		Assert.That(HookSetup.Contains(empty.RootElement, script), Is.False);
+	}
+
+	[Test]
+	public void Reads_the_settings_file_and_handles_a_missing_or_broken_one()
+	{
+		var dir = Directory.CreateTempSubdirectory("claude-activity-setup").FullName;
+		try
+		{
+			var settings = Path.Combine(dir, "settings.json");
+			const string script = "/x/hook.sh";
+			Assert.That(new HookSetup(settings, script).IsInstalled(T0), Is.False);
+			File.WriteAllText(settings, "{ not json");
+			Assert.That(new HookSetup(settings, script).IsInstalled(T0), Is.False);
+			File.WriteAllText(settings, HookFiles.HookConfig(script));
+			Assert.That(new HookSetup(settings, script).IsInstalled(T0), Is.True);
+		}
+		finally { Directory.Delete(dir, recursive: true); }
+	}
+
+	[Test]
+	public void Widgets_ask_for_setup_only_without_hooks_and_events()
+	{
+		var tracker = new ActivityTracker();
+		Assert.That(ActivityWidgetModel.Build(tracker.Snapshot(T0), T0, null, null, hooksInstalled: false).SetupNeeded, Is.True);
+		Assert.That(ActivityWidgetModel.Build(tracker.Snapshot(T0), T0, null, null, hooksInstalled: true).SetupNeeded, Is.False);
+		tracker.Apply(new HookEvent("a", "SessionStart", "/src/app", null, null, false), T0);
+		Assert.That(ActivityWidgetModel.Build(tracker.Snapshot(T0), T0, null, null, hooksInstalled: false).SetupNeeded, Is.False);
 	}
 
 	[Test]

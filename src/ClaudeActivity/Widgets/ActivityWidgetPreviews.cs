@@ -39,6 +39,15 @@ internal static class ActivityWidgetPreviews
 	[UiPreview("No session", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
 	public static UiElement NoSession() => Of(ActivityWidgetTypes.SessionId, Session(null, null, null));
 
+	[UiPreview("Hooks not set up", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
+	public static UiElement SetupSession() => Of(ActivityWidgetTypes.SessionId, Session(null, null, null) with { SetupNeeded = true });
+
+	[UiPreview("Needs you, hooks not set up", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
+	public static UiElement SetupNeedsYou() => Of(ActivityWidgetTypes.NeedsYouId, Session(null, null, null) with { SetupNeeded = true });
+
+	[UiPreview("Buddy, hooks not set up", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
+	public static UiElement SetupBuddy() => Of(ActivityWidgetTypes.BuddyId, Session(null, null, null) with { SetupNeeded = true });
+
 	[UiPreview("Needs you", View = nameof(ActivityWidgetView), Profile = UiPreviewProfiles.Widget)]
 	public static UiElement NeedsYou() => Of(ActivityWidgetTypes.NeedsYouId, ActivityIntegration.SampleModel(waiting: true));
 

@@ -33,6 +33,7 @@ internal static class HookEndpoint
 	{
 		services.AddSingleton<ActivityTracker>();
 		services.AddSingleton<HookToken>();
+		services.AddSingleton(_ => HookSetup.ForCurrentUser());
 		return services;
 	}
 

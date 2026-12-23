@@ -72,7 +72,7 @@ internal sealed partial class ActivityIntegration : IWidgetTypeProvider, IUiProv
 		ActivityWidgetModel Compute()
 		{
 			var now = DateTimeOffset.UtcNow;
-			return ActivityWidgetModel.Build(_tracker.Snapshot(now), now, background, text, _buddy);
+			return ActivityWidgetModel.Build(_tracker.Snapshot(now), now, background, text, _buddy, _setup.IsInstalled(now));
 		}
 
 		var state = new UiState<ActivityWidgetModel>(Compute());
