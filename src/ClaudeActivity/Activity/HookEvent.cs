@@ -20,6 +20,9 @@ internal sealed record HookEvent(
 	public static HookEvent? Parse(JsonElement root)
 	{
 		if (root.ValueKind != JsonValueKind.Object) return null;
+		// Grok Build also runs the hooks in ~/.claude/settings.json. Its events carry camelCase keys
+		// (hookEventName) that Claude Code never sends; they are not Claude sessions, so skip them.
+		if (root.TryGetProperty("hookEventName", out _)) return null;
 		var sessionId = String(root, "session_id");
 		var eventName = String(root, "hook_event_name");
 		if (string.IsNullOrEmpty(sessionId) || string.IsNullOrEmpty(eventName)) return null;

@@ -99,6 +99,8 @@ backgrounds.
 - If Macro Deck is killed rather than stopped, `endpoint` stays behind until the next start. The hook
   then gets "connection refused" at once and exits 0.
 - A session started before the plugin shows up with its next event.
+- Grok Build also runs the hooks in `~/.claude/settings.json`. The plugin recognises its events and skips
+  them, so Grok sessions don't show up as Claude sessions.
 - The setup check reads only `~/.claude/settings.json`. If you put the hooks in a project's settings instead,
   the tiles ask for setup until the first event arrives.
 

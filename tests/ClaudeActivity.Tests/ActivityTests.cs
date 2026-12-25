@@ -57,6 +57,13 @@ public sealed class HookEventTests
 	}
 
 	[Test]
+	public void Grok_build_events_are_not_claude_sessions()
+	{
+		using var grok = JsonDocument.Parse("""{"hookEventName":"pre_tool_use","hook_event_name":"PreToolUse","sessionId":"g","session_id":"g","cwd":"/src/app","tool_name":"run_terminal_command"}""");
+		Assert.That(HookEvent.Parse(grok.RootElement), Is.Null);
+	}
+
+	[Test]
 	public void An_event_without_a_session_is_ignored()
 	{
 		using var document = JsonDocument.Parse("""{"hook_event_name":"Stop"}""");
