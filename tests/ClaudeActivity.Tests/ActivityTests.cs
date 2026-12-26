@@ -61,6 +61,8 @@ public sealed class HookEventTests
 	{
 		using var grok = JsonDocument.Parse("""{"hookEventName":"pre_tool_use","hook_event_name":"PreToolUse","sessionId":"g","session_id":"g","cwd":"/src/app","tool_name":"run_terminal_command"}""");
 		Assert.That(HookEvent.Parse(grok.RootElement), Is.Null);
+		using var app = JsonDocument.Parse("""{"conversation_id":"c","session_id":"c","hook_event_name":"preToolUse","cursor_version":"3.36.4","workspace_roots":["/src/app"],"tool_name":"Shell"}""");
+		Assert.That(HookEvent.Parse(app.RootElement), Is.Null);
 	}
 
 	[Test]
