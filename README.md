@@ -71,6 +71,8 @@ plugin in Macro Deck, then delete the `~/.claude/macrodeck` folder.
 
 ## Widgets
 
+![The four widgets on a real deck while Claude Code waits for permission](docs/widgets.png)
+
 | Widget | Shows |
 |---|---|
 | Claude session (text) | project, status in colour (green working, amber waiting, grey idle), current tool and how long. Picks the session waiting longest for you, else the most recent one |
@@ -127,8 +129,11 @@ The manifest's `ai` block declares AI-generated assets. What that covers, image 
 - **Icon** (`src/ClaudeActivity/Assets/icon.svg`): made with AI assistance.
 - **Buddy animations** (the GIFs on the buddy widgets): an original pixel character, drawn by code written with
   AI assistance (`tools/buddy/make_buddy.py`; run it to regenerate `tools/buddy/gifs`). Not Anthropic's mascot.
-- **Store screenshots** (`docs/`): real, unedited captures of the plugin on a Macro Deck, at most cropped. No AI.
-- **Store banner** (`docs/store-banner.png`): an AI-assisted layout (icon, name, short text) around a real,
-  unedited deck screenshot, only cropped by its frame.
+- **Screenshots** ([docs/store-screenshot.png](docs/store-screenshot.png), during a real Claude Code permission
+  prompt; [docs/store-screenshot-idle.png](docs/store-screenshot-idle.png), the same session at rest; and the
+  picture in this README): real, unedited captures from a phone of the plugin running on a deck in the Macro Deck
+  app; only cropped. No AI was used for them.
+- **Store banner** ([docs/store-banner.png](docs/store-banner.png)): the layout (icon, name, three bullet points)
+  was made with AI assistance; the deck in it is the same real, unedited screenshot, only cropped by the frame.
 
 Not affiliated with or endorsed by Anthropic or Macro Deck.
